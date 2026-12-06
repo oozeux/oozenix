@@ -12,6 +12,6 @@
     easyeffects
 
     # Music
-    inputs.sonora.packages.${pkgs.stdenv.hostPlatform.system}.default
+    #inputs.sonora.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }
