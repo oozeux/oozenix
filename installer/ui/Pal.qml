@@ -7,14 +7,12 @@ Singleton {
     id: root
 
     // ───────── Ajustes (se guardan en ~/.config/nix-home-installer/settings.json) ─────────
-    property string themeId: "violeta"
+    property string themeId: "kanagawa"
     property string accentCustom: ""        // "" = el acento de la paleta
     property int radiusStyle: 1             // 0 rectas · 1 suaves · 2 redondas
     property real fontScale: 1.0
     property real winOpacity: 1.0
     property int winRadius: 0
-    property bool compactSidebar: false
-    property bool autoCompact: false          // lo activa la ventana cuando es estrecha
     property bool animations: true
     property string monoFont: "monospace"
     property string repoPath: ""
@@ -22,7 +20,15 @@ Singleton {
 
     // ───────── Paletas ─────────
     readonly property var themes: [
-        { id: "violeta", name: "Violeta", dark: true,
+        { id: "kanagawa", name: "Kanagawa", dark: true, bg: "#1f1f28", panel: "#16161d", card: "#2a2a37", raised: "#363646", border: "#43434f", accent: "#7e9cd8", text: "#dcd7ba", textDim: "#b8b4a0", textFaint: "#87867a", ok: "#98bb6c", warn: "#e6c384", err: "#e46876", termBg: "#16161d" },
+        { id: "nixsnow", name: "Nix Snow", dark: true, bg: "#0f1524", panel: "#0b101c", card: "#172033", raised: "#223150", border: "#26324a", accent: "#7ebae4", text: "#e6edf7", textDim: "#93a1bb", textFaint: "#6b7a96", ok: "#8fd6a8", warn: "#e8c776", err: "#ff8f9d", termBg: "#090d17" },
+        { id: "ayu", name: "Ayu Mirage", dark: true, bg: "#1f2430", panel: "#191e2a", card: "#242b38", raised: "#2d3443", border: "#3d4455", accent: "#ffcc66", text: "#cccac2", textDim: "#9a9d9f", textFaint: "#707a8c", ok: "#d5ff80", warn: "#ffad66", err: "#f28779", termBg: "#171b24" },
+        { id: "monokai", name: "Monokai", dark: true, bg: "#2d2a2e", panel: "#221f22", card: "#363337", raised: "#403e41", border: "#5b595c", accent: "#ffd866", text: "#fcfcfa", textDim: "#c1c0c0", textFaint: "#939293", ok: "#a9dc76", warn: "#fc9867", err: "#ff6188", termBg: "#19181a" },
+        { id: "synthwave", name: "Synthwave", dark: true, bg: "#262335", panel: "#1e1a2e", card: "#2a2139", raised: "#34294f", border: "#495495", accent: "#ff7edb", text: "#ffffff", textDim: "#bbb5d6", textFaint: "#848bbd", ok: "#72f1b8", warn: "#fede5d", err: "#fe4450", termBg: "#171520" },
+        { id: "solarized", name: "Solarized claro", dark: false, bg: "#fdf6e3", panel: "#eee8d5", card: "#fffbf0", raised: "#e8e1cb", border: "#d9d2bc", accent: "#268bd2", text: "#073642", textDim: "#586e75", textFaint: "#839496", ok: "#5f7a00", warn: "#946f00", err: "#dc322f", termBg: "#f5eed9" },
+        { id: "dawn", name: "Rosé Pine Dawn", dark: false, bg: "#faf4ed", panel: "#f2e9e1", card: "#fffaf3", raised: "#eee5de", border: "#dfdad9", accent: "#907aa9", text: "#575279", textDim: "#797593", textFaint: "#9893a5", ok: "#286983", warn: "#b4731a", err: "#b4637a", termBg: "#f4ede8" },
+        { id: "gruvlight", name: "Gruvbox claro", dark: false, bg: "#fbf1c7", panel: "#ebdbb2", card: "#f9f5d7", raised: "#e4d3a8", border: "#d5c4a1", accent: "#af3a03", text: "#3c3836", textDim: "#665c54", textFaint: "#7c6f64", ok: "#79740e", warn: "#b57614", err: "#9d0006", termBg: "#f2e5bc" },
+        { id: "kanagawa", name: "Violeta", dark: true,
           bg: "#111018", panel: "#191622", card: "#1b1724", raised: "#252032", border: "#352c44",
           accent: "#8e62d9", text: "#f3eaff", textDim: "#a59bb3", textFaint: "#7d7489",
           ok: "#8ed6a9", warn: "#e8c776", err: "#ef7f8e", termBg: "#0d0c12" },
@@ -123,8 +129,6 @@ Singleton {
     readonly property int rSm: radii[radiusStyle][0]
     readonly property int rMd: radii[radiusStyle][1]
     readonly property int rLg: radii[radiusStyle][2]
-
-    readonly property bool compact: compactSidebar || autoCompact
     readonly property int anim: animations ? 150 : 0
     readonly property int animFast: animations ? 90 : 0
     readonly property string mono: monoFont !== "" ? monoFont : "monospace"
@@ -136,7 +140,7 @@ Singleton {
     function snapshot() {
         return {
             theme: themeId, accent: accentCustom, radius: radiusStyle, fontScale: fontScale,
-            opacity: winOpacity, windowRadius: winRadius, compactSidebar: compactSidebar, animations: animations, monoFont: monoFont, repoPath: repoPath
+            opacity: winOpacity, windowRadius: winRadius, animations: animations, monoFont: monoFont, repoPath: repoPath
         }
     }
 
@@ -147,20 +151,18 @@ Singleton {
         if (typeof o.fontScale === "number") fontScale = Math.max(0.8, Math.min(1.4, o.fontScale))
         if (typeof o.opacity === "number") winOpacity = Math.max(0.5, Math.min(1, o.opacity))
         if (typeof o.windowRadius === "number") winRadius = Math.max(0, Math.min(32, Math.round(o.windowRadius)))
-        if (typeof o.compactSidebar === "boolean") compactSidebar = o.compactSidebar
         if (typeof o.animations === "boolean") animations = o.animations
         if (typeof o.monoFont === "string") monoFont = o.monoFont
         if (typeof o.repoPath === "string") repoPath = o.repoPath
     }
 
     function resetAll() {
-        themeId = "violeta"
+        themeId = "kanagawa"
         accentCustom = ""
         radiusStyle = 1
         fontScale = 1.0
         winOpacity = 1.0
         winRadius = 0
-        compactSidebar = false
         animations = true
         monoFont = "monospace"
     }
@@ -173,7 +175,6 @@ Singleton {
     onFontScaleChanged: scheduleSave()
     onWinOpacityChanged: scheduleSave()
     onWinRadiusChanged: scheduleSave()
-    onCompactSidebarChanged: scheduleSave()
     onAnimationsChanged: scheduleSave()
     onMonoFontChanged: scheduleSave()
     onRepoPathChanged: scheduleSave()

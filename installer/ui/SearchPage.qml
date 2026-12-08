@@ -19,7 +19,8 @@ Item {
     property bool rerun: false
     readonly property bool narrow: width < 720
 
-    property bool showSelection: false
+    property bool detailOpen: false
+    onResultsChanged: detailOpen = false
 
     readonly property var current: selected >= 0 && selected < results.length ? results[selected] : null
     readonly property var targetFiles: app.targets.map(t => t.file)
@@ -60,6 +61,7 @@ Item {
     }
 
     function select(i) {
+        if (i < 0) root.detailOpen = false
         root.selected = i
         if (i >= 0 && root.mode === "search" && root.results[i]) root.target = root.suggest(root.results[i])
     }
@@ -76,6 +78,7 @@ Item {
     }
 
     function setMode(m) {
+        root.detailOpen = false
         root.mode = m
         root.errText = ""
         root.missing = false
@@ -237,6 +240,7 @@ Item {
 
             // ───────────── Resultados ─────────────
             Rectangle {
+                visible: !root.detailOpen
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
@@ -264,72 +268,80 @@ Item {
                         Layout.fillHeight: true
                         clip: true
 
-                        ListView {
+                        GridView {
                             id: list
                             anchors.fill: parent
                             anchors.rightMargin: 10
                             clip: true
-                            spacing: 4
+                            readonly property int columns: Math.max(1, Math.floor(width / 270))
+                            cellWidth: Math.floor(width / columns)
+                            cellHeight: Pal.fs(root.mode === "installed" ? 126 : 146)
                             model: root.results
                             currentIndex: root.selected
                             boundsBehavior: Flickable.StopAtBounds
 
-                            delegate: Rectangle {
-                                id: row
+                            delegate: Item {
+                                id: cell
                                 required property var modelData
                                 required property int index
                                 readonly property string status: root.statusOf(modelData.attr)
-                                readonly property bool sel: index === root.selected
-                                width: list.width
-                                height: Pal.fs(68)
-                                radius: Pal.rMd
-                                color: sel ? Pal.accentSoft : (hov.containsMouse ? Pal.hover : "transparent")
-                                border.width: 1
-                                border.color: sel ? Pal.alpha(Pal.accent, 0.5) : "transparent"
-                                Behavior on color { ColorAnimation { duration: Pal.animFast } }
+                                readonly property bool added: status !== "none" && status !== "removing"
+                                width: list.cellWidth
+                                height: list.cellHeight
 
-                                MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; onClicked: root.select(index) }
-
-                                RowLayout {
+                                Rectangle {
                                     anchors.fill: parent
-                                    anchors.leftMargin: 14
-                                    anchors.rightMargin: 14
-                                    spacing: 14
-                                    Rectangle {
-                                        Layout.preferredWidth: 40
-                                        Layout.preferredHeight: 40
-                                        radius: Pal.rMd
-                                        color: row.sel ? Pal.accent : Pal.raised
+                                    anchors.margins: 5
+                                    radius: Pal.rLg
+                                    color: Pal.panel
+                                    border.width: root.mode === "search" && cell.added ? 2 : 1
+                                    border.color: hov.containsMouse || (root.mode === "search" && cell.added) ? Pal.accent : Pal.border
+
+                                    MouseArea {
+                                        id: hov
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: { root.select(cell.index); root.detailOpen = true }
+                                    }
+
+                                    ColumnLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 12
+                                        spacing: 6
                                         Text {
-                                            anchors.centerIn: parent
-                                            text: modelData.attr.charAt(0).toUpperCase()
-                                            color: row.sel ? Pal.onAccent : Pal.accentText
-                                            font.pixelSize: Pal.fs(16)
+                                            Layout.fillWidth: true
+                                            elide: Text.ElideRight
+                                            text: cell.modelData.attr
+                                            color: Pal.text
+                                            font.pixelSize: Pal.fs(15)
                                             font.bold: true
                                         }
-                                    }
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 4
-                                        RowLayout {
-                                            Layout.fillWidth: true
-                                            clip: true
-                                            spacing: 8
-                                            Text { text: modelData.attr; color: Pal.text; font.pixelSize: Pal.fs(14); font.bold: true }
-                                            Text { visible: modelData.version !== ""; text: modelData.version; color: Pal.textFaint; font.pixelSize: Pal.fs(11) }
-                                            Badge { visible: modelData.unfree; text: "unfree"; tone: "warn" }
-                                            Badge {
-                                                visible: row.status !== "none" && !(root.mode === "installed" && row.status === "installed")
-                                                text: root.statusText(row.status)
-                                                tone: root.statusTone(row.status)
-                                            }
-                                        }
                                         Text {
                                             Layout.fillWidth: true
-                                            text: modelData.desc
+                                            Layout.fillHeight: true
+                                            wrapMode: Text.WordWrap
+                                            elide: Text.ElideRight
+                                            maximumLineCount: 2
+                                            text: root.mode === "installed" ? (root.categoryLabel(cell.modelData.file) || cell.modelData.file)
+                                                : (cell.modelData.unfree ? "(unfree) " : "") + (cell.modelData.desc ?? "")
                                             color: Pal.textDim
                                             font.pixelSize: Pal.fs(11)
-                                            elide: Text.ElideRight
+                                        }
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 8
+                                            Btn {
+                                                Layout.fillWidth: true
+                                                kind: cell.added ? "danger" : "primary"
+                                                label: cell.added ? "Quitar" : "Añadir"
+                                                onClicked: {
+                                                    const attr = cell.modelData.attr
+                                                    if (cell.added) root.app.removePackage(attr, cell.modelData.file ?? (root.app.inConfig[attr] ?? [])[0])
+                                                    else root.app.addPackage(attr, root.suggest(cell.modelData))
+                                                }
+                                            }
+                                            Btn { Layout.fillWidth: true; kind: "tonal"; label: "Probar"; onClicked: root.app.tryPackage(cell.modelData.attr) }
                                         }
                                     }
                                 }
@@ -371,11 +383,9 @@ Item {
 
             // ───────────── Detalle ─────────────
             Rectangle {
-                Layout.fillWidth: root.narrow
-                Layout.fillHeight: !root.narrow
-                Layout.preferredWidth: root.narrow ? -1 : Math.max(340, Math.min(430, root.width * 0.4))
-                Layout.preferredHeight: root.narrow ? 300 : -1
-                Layout.minimumHeight: root.narrow ? 220 : 0
+                visible: root.detailOpen
+                Layout.fillWidth: true
+                Layout.fillHeight: true
                 radius: Pal.rLg
                 clip: true
                 color: Pal.card
@@ -385,6 +395,8 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 18
                     spacing: 12
+
+                    Btn { small: true; label: "← Volver a resultados"; onClicked: root.detailOpen = false }
 
                     Flickable {
                         id: detailFlick
@@ -595,110 +607,6 @@ Item {
                 }
                 Btn { small: true; label: "Ver salida"; onClicked: root.app.showOutput() }
                 Btn { small: true; kind: "danger"; icon: "■"; label: "Detener"; visible: root.app.runner.running; onClicked: root.app.runner.stop() }
-            }
-        }
-
-        // ───────────── Tu selección ─────────────
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: selCol.implicitHeight + 28
-            radius: Pal.rLg
-            color: Pal.card
-            border.color: Pal.border
-
-            ColumnLayout {
-                id: selCol
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 18
-                anchors.rightMargin: 14
-                spacing: 10
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 14
-                    Rectangle {
-                        Layout.preferredWidth: 38
-                        Layout.preferredHeight: 38
-                        radius: Pal.rMd
-                        color: Pal.accentSoft
-                        Text { anchors.centerIn: parent; text: "▣"; color: Pal.accentText; font.pixelSize: Pal.fs(18) }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
-                        Text { text: "Tu selección"; color: Pal.text; font.pixelSize: Pal.fs(14); font.bold: true }
-                        Text {
-                            Layout.fillWidth: true
-                            elide: Text.ElideRight
-                            text: root.app.pending.length === 0 ? "Nada pendiente. Añade paquetes para aplicarlos juntos."
-                                : root.app.pending.length + (root.app.pending.length === 1 ? " cambio sin aplicar" : " cambios sin aplicar")
-                            color: Pal.textDim
-                            font.pixelSize: Pal.fs(11)
-                        }
-                    }
-                    Btn {
-                        visible: root.app.pending.length > 0
-                        label: root.showSelection ? "Ocultar ▴" : "Ver detalles ▾"
-                        onClicked: root.showSelection = !root.showSelection
-                    }
-                    Btn {
-                        kind: "primary"
-                        icon: "▶"
-                        label: root.narrow ? "Aplicar (" + root.app.pending.length + ")" : "Revisar y aplicar (" + root.app.pending.length + ")"
-                        enabled: root.app.pending.length > 0
-                        onClicked: root.app.tab = 2
-                    }
-                }
-
-                Flickable {
-                    visible: root.showSelection && root.app.pending.length > 0
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: Math.min(96, chips.implicitHeight)
-                    contentHeight: chips.implicitHeight
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    Flow {
-                        id: chips
-                        width: parent.width
-                        spacing: 8
-                        Repeater {
-                            model: root.app.pending
-                            delegate: Rectangle {
-                                required property var modelData
-                                height: 30
-                                width: chipRow.implicitWidth + 20
-                                radius: Pal.rMd + 4
-                                color: modelData.action === "add" ? Pal.okBg : Pal.errBg
-                                Row {
-                                    id: chipRow
-                                    anchors.centerIn: parent
-                                    spacing: 8
-                                    Text {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: (modelData.action === "add" ? "＋ " : "− ") + modelData.attr
-                                        color: modelData.action === "add" ? Pal.ok : Pal.err
-                                        font.pixelSize: Pal.fs(11)
-                                        font.bold: true
-                                    }
-                                    Text {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "✕"
-                                        color: Pal.textDim
-                                        font.pixelSize: Pal.fs(11)
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            anchors.margins: -6
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: root.app.undoPending(modelData)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
     }

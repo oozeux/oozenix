@@ -3,7 +3,10 @@ import QtQuick
 Item {
     id: root
     property bool checked: false
+    property bool partial: false
     signal toggled(bool value)
+
+    readonly property bool mixed: partial && !checked
 
     implicitWidth: 44
     implicitHeight: 24
@@ -11,8 +14,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: root.checked ? Pal.accent : Pal.raised
-        border.width: root.checked ? 0 : 1
+        color: root.checked ? Pal.accent : (root.mixed ? Pal.alpha(Pal.accent, 0.5) : Pal.raised)
+        border.width: root.checked || root.mixed ? 0 : 1
         border.color: Pal.border
         Behavior on color { ColorAnimation { duration: Pal.anim } }
 
@@ -21,8 +24,8 @@ Item {
             height: 18
             radius: 9
             y: 3
-            x: root.checked ? parent.width - width - 3 : 3
-            color: root.checked ? Pal.onAccent : Pal.textDim
+            x: root.checked ? parent.width - width - 3 : (root.mixed ? (parent.width - width) / 2 : 3)
+            color: root.checked || root.mixed ? Pal.onAccent : Pal.textDim
             Behavior on x { NumberAnimation { duration: Pal.anim; easing.type: Easing.OutCubic } }
         }
     }

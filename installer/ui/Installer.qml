@@ -6,8 +6,8 @@ import QtQuick.Layouts
 FloatingWindow {
     id: win
     title: "Nix Home · Instalador"
-    implicitWidth: 1260
-    implicitHeight: 820
+    implicitWidth: 960
+    implicitHeight: 720
     color: "transparent"
 
     property int tab: 0
@@ -53,7 +53,7 @@ FloatingWindow {
 
     readonly property var tabInfo: [
         { title: "Buscar y explorar paquetes", sub: "Encuentra, prueba sin instalar y añade aplicaciones desde Nixpkgs" },
-        { title: "Módulos y compositores", sub: "Activa o desactiva compositores, servicios y la GPU sin tocar archivos" },
+        { title: "Módulos", sub: "Activa o apaga cada parte de tu sistema, organizada por secciones" },
         { title: "Revisar y aplicar", sub: "Valida, prueba y aplica tus cambios paso a paso, con la salida en vivo" },
         { title: "Editor", sub: "Edita cualquier archivo .nix del repositorio" },
         { title: "Ajustes", sub: "Paletas de colores, formas, texto y ventana" }
@@ -161,6 +161,16 @@ FloatingWindow {
         backend.call("module-set", [id, on ? "on" : "off"], res => {
             if (res.ok) win.toast((on ? "＋ " : "− ") + "módulo " + id)
             else win.toast(res.error, false)
+            win.refresh()
+        })
+    }
+
+    function setModules(ids, on) {
+        if (ids.length === 0) return
+        win.resetResult()
+        backend.call("modules-set", [on ? "on" : "off"].concat(ids), res => {
+            if (!res.ok) win.toast(res.error, false)
+            else win.toast((on ? "＋ " : "− ") + res.data.changed + (res.data.changed === 1 ? " módulo" : " módulos"), res.data.errors.length === 0)
             win.refresh()
         })
     }
@@ -363,8 +373,6 @@ FloatingWindow {
         if (win.launch("free", cmd, cmd, ({}))) win.showOutput()
     }
 
-    Binding { target: Pal; property: "autoCompact"; value: win.width < 900 }
-
     Backend { id: backend }
 
     Runner {
@@ -414,117 +422,13 @@ FloatingWindow {
             anchors.fill: parent
             spacing: 0
 
-            // ───────────── Barra lateral ─────────────
-            Rectangle {
-                id: side
-                property real sideW: Pal.compact ? 78 : 232
-                Behavior on sideW { NumberAnimation { duration: Pal.anim; easing.type: Easing.OutCubic } }
-                Layout.preferredWidth: Math.round(side.sideW)
-                Layout.fillHeight: true
-                color: Pal.panel
-                topLeftRadius: Pal.winRadius
-                bottomLeftRadius: Pal.winRadius
-                clip: true
-
-                Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Pal.border }
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 15
-                    anchors.rightMargin: 16
-                    spacing: 6
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.topMargin: 4
-                        spacing: 12
-                        Rectangle {
-                            Layout.preferredWidth: 46
-                            Layout.preferredHeight: 46
-                            radius: Pal.rLg
-                            gradient: Gradient {
-                                orientation: Gradient.Vertical
-                                GradientStop { position: 0.0; color: Pal.accentHi }
-                                GradientStop { position: 1.0; color: Pal.accent }
-                            }
-                            Text { anchors.centerIn: parent; text: "❄"; color: Pal.onAccent; font.pixelSize: Pal.fs(22) }
-                        }
-                        ColumnLayout {
-                            visible: !Pal.compact
-                            Layout.fillWidth: true
-                            spacing: 1
-                            Text { text: "Nix Home"; color: Pal.text; font.pixelSize: Pal.fs(17); font.bold: true }
-                            Text { text: "INSTALADOR"; color: Pal.textFaint; font.pixelSize: Pal.fs(9); font.letterSpacing: 1.6 }
-                        }
-                    }
-
-                    Item { Layout.preferredHeight: 16 }
-
-                    NavItem { app: win; tabIndex: 0; name: "Paquetes"; icon: "⌕" }
-                    NavItem { app: win; tabIndex: 1; name: "Módulos"; icon: "◫" }
-                    NavItem { app: win; tabIndex: 2; name: "Cambios"; icon: "±" }
-                    NavItem { app: win; tabIndex: 3; name: "Editor"; icon: "✎" }
-
-                    Item { Layout.fillHeight: true }
-
-                    NavItem { app: win; tabIndex: 4; name: "Ajustes"; icon: "⚙" }
-
-                    Rectangle { Layout.fillWidth: true; Layout.topMargin: 6; Layout.bottomMargin: 6; height: 1; color: Pal.border }
-
-                    ColumnLayout {
-                        visible: !Pal.compact
-                        Layout.fillWidth: true
-                        spacing: 3
-                        Text { text: "host · " + win.host; color: Pal.textDim; font.pixelSize: Pal.fs(11) }
-                        Text {
-                            Layout.fillWidth: true
-                            text: win.repo !== "" ? win.shortPath(win.repo) : "buscando repositorio…"
-                            color: Pal.textFaint
-                            font.pixelSize: Pal.fs(10)
-                            elide: Text.ElideMiddle
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.topMargin: 4
-                        spacing: 8
-                        Btn {
-                            Layout.fillWidth: true
-                            small: true
-                            icon: Pal.compact ? "»" : "«"
-                            label: Pal.compact ? "" : "Contraer"
-                            onClicked: Pal.compactSidebar = !Pal.compactSidebar
-                        }
-                        Btn {
-                            Layout.fillWidth: !Pal.compact
-                            visible: !Pal.compact
-                            small: true
-                            kind: "danger"
-                            icon: "⏻"
-                            label: "Cerrar"
-                            onClicked: win.requestClose(false)
-                        }
-                    }
-                    Btn {
-                        visible: Pal.compact
-                        Layout.fillWidth: true
-                        small: true
-                        kind: "danger"
-                        icon: "⏻"
-                        onClicked: win.requestClose(false)
-                    }
-                }
-            }
-
             // ───────────── Contenido ─────────────
             Rectangle {
                 id: main
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 color: Pal.bg
-                topRightRadius: Pal.winRadius
-                bottomRightRadius: Pal.winRadius
+                radius: Pal.winRadius
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -532,34 +436,39 @@ FloatingWindow {
                     anchors.topMargin: win.width < 700 ? 14 : 22
                     spacing: 18
 
+                    // ───────────── Encabezado ─────────────
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 10
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            spacing: 2
-                            Text {
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                                text: win.tabInfo[win.tab].title
-                                color: Pal.text
-                                font.pixelSize: Pal.fs(win.width < 700 ? 20 : 24)
-                                font.bold: true
+                        // Logo
+                        Rectangle {
+                            Layout.preferredWidth: 40
+                            Layout.preferredHeight: 40
+                            radius: Pal.rMd
+                            color: Pal.accentSoft
+                            Image {
+                                id: logo
+                                anchors.centerIn: parent
+                                width: 30
+                                height: 30
+                                sourceSize: Qt.size(60, 60)
+                                source: Quickshell.iconPath("nix-snowflake", true)
+                                visible: status === Image.Ready
                             }
-                            Text {
-                                Layout.fillWidth: true
-                                visible: win.height > 520
-                                elide: Text.ElideRight
-                                text: win.tabInfo[win.tab].sub
-                                color: Pal.textDim
-                                font.pixelSize: Pal.fs(12)
-                            }
+                            Text { anchors.centerIn: parent; visible: !logo.visible; text: "❄"; color: Pal.accentText; font.pixelSize: Pal.fs(24) }
                         }
-                        Badge { visible: win.width > 1020; text: "host  " + win.host; tone: "dim" }
-                        Badge { visible: win.width > 1020 && win.channel !== ""; text: "nixpkgs  " + win.channel; tone: "accent" }
-                        Badge { visible: win.width > 800 && win.pending.length > 0; text: win.pending.length + " sin aplicar"; tone: "warn" }
-                        Badge { visible: win.width > 800 && win.pending.length === 0 && win.bootPending; text: "reinicio pendiente"; tone: "accent" }
+                        Text { text: "NixOS"; color: Pal.text; font.pixelSize: Pal.fs(24); font.bold: true }
+                        Text {
+                            Layout.fillWidth: true
+                            elide: Text.ElideMiddle
+                            text: win.repo !== "" ? win.shortPath(win.repo) : "buscando repositorio…"
+                            color: Pal.accentText
+                            font.pixelSize: Pal.fs(22)
+                        }
+                        Badge { visible: win.width > 700; text: "host  " + win.host; tone: "dim" }
+                        Badge { visible: win.width > 850 && win.channel !== ""; text: "nixpkgs  " + win.channel; tone: "accent" }
+                        Badge { visible: win.bootPending && win.pending.length === 0; text: "reinicio pendiente"; tone: "accent" }
+                        Btn { small: true; kind: "ghost"; icon: "✕"; onClicked: win.requestClose(false) }
                     }
 
                     Item {
@@ -572,6 +481,9 @@ FloatingWindow {
                         EditorPage { id: editor; anchors.fill: parent; app: win; visible: win.tab === 3 }
                         SettingsPage { anchors.fill: parent; app: win; visible: win.tab === 4 }
                     }
+
+                    // ───────────── Barra flotante ─────────────
+                    Dock { app: win; Layout.alignment: Qt.AlignHCenter }
                 }
 
                 // Aviso flotante
@@ -614,8 +526,7 @@ FloatingWindow {
                     anchors.fill: parent
                     z: 100
                     color: Pal.alpha(Qt.rgba(0, 0, 0, 1), 0.62)
-                    topRightRadius: Pal.winRadius
-                    bottomRightRadius: Pal.winRadius
+                    radius: Pal.winRadius
 
                     function open() { visible = true; pw.text = ""; pw.focusInput() }
                     function close() { visible = false }

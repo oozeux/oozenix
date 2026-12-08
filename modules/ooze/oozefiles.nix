@@ -2,14 +2,11 @@
 
 {
   environment.systemPackages = with pkgs; [
-    #OozeFiles
     inputs.ooze-files.packages.${pkgs.stdenv.hostPlatform.system}.default
-
-    # Archives
+      # Archives
     kdePackages.ark
     unzip
     zip
     unrar
-
   ];
 }

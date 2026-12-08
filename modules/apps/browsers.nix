@@ -6,7 +6,7 @@
     brave
     librewolf
     firefox
-    # vivaldi
+    vivaldi
 
     # Browsers Theming
     pywalfox-native

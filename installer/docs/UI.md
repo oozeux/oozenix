@@ -6,25 +6,26 @@ La ventana es un `FloatingWindow` transparente. Todo lo visible lo dibujan estas
 
 | Bloque | Archivo | Qué dibuja |
 | --- | --- | --- |
-| Barra lateral | `Installer.qml` (`id: side`) | Fondo `Pal.panel`, esquinas izquierdas redondeadas con `Pal.winRadius` |
-| Contenido | `Installer.qml` (`id: main`) | Fondo `Pal.bg`, esquinas derechas redondeadas con `Pal.winRadius` |
-| Diálogo de contraseña | `Installer.qml` (`id: pwDialog`) | Velo oscuro sobre el contenido, con las mismas esquinas derechas |
-| Capa superior | `Installer.qml` (`id: overlay`) | Menús desplegables sobre todo lo demás |
+| Contenido | `Installer.qml` (`id: main`) | Fondo `Pal.bg` con las cuatro esquinas según `Pal.winRadius` |
+| Encabezado | `Installer.qml` | "NixOS", la carpeta del repositorio, host, canal y botón de cierre |
+| Páginas | `Installer.qml` | Una página visible a la vez según `win.tab` |
+| Barra flotante | `Dock.qml` | Navegación inferior; con cambios pendientes, el botón Aplicar muestra cuántos |
+| Diálogo de contraseña | `Installer.qml` (`id: pwDialog`) | Velo oscuro sobre la ventana |
+| Capa superior | `Installer.qml` (`id: overlay`) | Menús desplegables |
 
-La barra lateral y el contenido están uno al lado del otro y no se superponen. Así, con opacidad menor a 100 %, cada zona tiene exactamente la opacidad elegida y no una suma de dos capas.
+## Paquetes (`SearchPage.qml`)
 
-## Por qué aparecían esquinas fantasma
+- Búsqueda: campo y categorías.
+- Resultados: cuadrícula de tarjetas con Añadir o Quitar y Probar. Las columnas se ajustan al ancho.
+- Botones: Quitar usa el color de error, Probar el tono suave del acento y Añadir el acento sólido. En "En mi configuración" las tarjetas son más bajas y muestran la categoría.
+- Logo: el encabezado usa el icono `nix-snowflake` instalado en el sistema; si no existe, muestra ❄.
+- Detalle: al pulsar una tarjeta ocupa el lugar de la cuadrícula (`detailOpen`).
+- Actividad: aviso del comando en curso.
+- Los cambios pendientes se revisan y deshacen en Aplicar.
 
-- La ventana dibujaba un único rectángulo cuadrado. El compositor redondea las esquinas por su lado, así que ambas formas no coincidían y se veían restos en las esquinas, sobre todo con transparencia o blur.
-- En la vista Terminal de Cambios, `clip: true` no recorta con el radio de las esquinas. La barra de título, que es cuadrada, sobresalía por encima del borde redondeado.
-- La barra lateral y el contenido se superponían sobre un fondo común. Con transparencia, la zona de la barra se veía más opaca que el resto.
-- El ancho animado de la barra lateral podía dejar una línea de un píxel sin dibujar entre barra y contenido.
+## Paletas (`Pal.qml`)
 
-## Cómo se corrigió
-
-- La ventana usa radios por esquina (`topLeftRadius`, `topRightRadius`, `bottomLeftRadius`, `bottomRightRadius`) para que cada zona siga la forma de la ventana. Requiere Qt 6.7 o superior.
-- La vista Terminal de Cambios ya no tiene barra de título propia.
-- El ancho de la barra lateral se redondea a píxeles enteros.
+Cada entrada de `themes` define los colores de una paleta; Ajustes la muestra sola. La paleta inicial es Kanagawa.
 
 ## Radio de la ventana (Ajustes, Ctrl+5)
 
@@ -54,9 +55,26 @@ Se guarda como `windowRadius` en `~/.config/nix-home-installer/settings.json`.
 | Atajo | Pestaña | Contenido |
 | --- | --- | --- |
 | Ctrl+1 | Paquetes | Buscar, probar y añadir |
-| Ctrl+2 | Módulos | Compositores, módulos opcionales y GPU (`ModulesPage.qml`) |
-| Ctrl+3 | Cambios | Pasos, modo de aplicación, Resumen, Diff y Terminal (salida en vivo y comandos manuales) |
+| Ctrl+2 | Módulos | Secciones plegables con todos los módulos detectados (`ModulesPage.qml`) |
+| Ctrl+3 | Aplicar | Pasos, modo de aplicación, Resumen, Diff y Terminal (salida en vivo y comandos manuales) |
 | Ctrl+4 | Editor | Archivos `.nix` |
-| Ctrl+5 | Ajustes | Apariencia y carpeta de configuración |
+| Ctrl+5 | Ajustes | Apariencia y ventana; carpeta, atajo y opciones avanzadas plegadas (`SettingsPage.qml`) |
 
 La antigua pestaña Terminal se fusionó en Cambios: había dos pantallas con los mismos botones y la misma salida, y no quedaba claro cuál usar para instalar. Toda ejecución (validar, aplicar, probar, comandos manuales) comparte un único `Runner` y se muestra en la vista Terminal de Cambios; `showOutput()` en `Installer.qml` la abre desde cualquier lugar.
+
+## Módulos por secciones
+
+- El backend (`load_modules` en `main.rs`) recorre `modules/` y agrupa por carpeta. `ModulesPage.qml` ordena las secciones con `groupOrder` y toma nombre y letra de `groupInfo`; una carpeta nueva aparece sola con su nombre capitalizado.
+- Cada sección es un `Section` plegable (`collapsible`, `controlled`). Todas empiezan cerradas; la búsqueda las abre (`forceOpen`).
+- El interruptor de sección es de tres estados (`Toggle.partial`). Pulsarlo activa todo salvo que ya esté todo activo; solo opera sobre módulos no protegidos y disponibles, mediante `modules-set` (`setModules` en `Installer.qml`).
+- Un módulo protegido (`locked`) se muestra con candado y el backend se niega a apagarlo, aunque la petición llegue por CLI.
+- *Avanzado* agrupa la GPU y el cambio de versión de NixOS.
+
+## Iconos
+
+`Icon.qml` dibuja los iconos con `Canvas` sobre una rejilla de 24 px, sin fuentes externas. Para añadir uno, agrega una función a `shapes` con su nombre. Los iconos actuales son `search`, `grid`, `check`, `code`, `sliders`, `lock`, `chevron`, `folder` y `keyboard`.
+
+## Reglas para secciones plegables
+
+- Un `Section` con `collapsible` pinta su cabecera clicable; el interruptor y la insignia de la cabecera quedan por encima del área clicable.
+- Si el estado abierto lo decide la página (`controlled: true`), `open` debe estar ligado a un mapa de la página y la página debe actualizar ese mapa en `onHeaderClicked`.

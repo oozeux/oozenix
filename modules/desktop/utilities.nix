@@ -3,7 +3,7 @@
 {
   environment.systemPackages = with pkgs; [
     # App store
-    #bazaar
+    bazaar
 
     # Bars / launchers / session controls
     #waybar

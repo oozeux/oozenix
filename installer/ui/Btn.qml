@@ -4,7 +4,7 @@ Rectangle {
     id: root
     property string label: ""
     property string icon: ""
-    property string kind: "normal"      // primary | normal | danger | ghost
+    property string kind: "normal"      // primary | normal | tonal | danger | ghost
     property bool small: false
     signal clicked()
 
@@ -18,10 +18,12 @@ Rectangle {
     color: kind === "primary" ? Pal.accent
          : kind === "danger" ? Pal.errBg
          : kind === "ghost" ? "transparent"
+         : kind === "tonal" ? Pal.accentSoft
          : Pal.raised
     border.width: kind === "primary" ? 0 : 1
     border.color: kind === "danger" ? Pal.alpha(Pal.err, 0.35)
                 : kind === "ghost" ? "transparent"
+                : kind === "tonal" ? Pal.alpha(Pal.accent, 0.6)
                 : Pal.border
     gradient: kind === "primary" ? grad : null
 

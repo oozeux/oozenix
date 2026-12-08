@@ -1,4 +1,5 @@
 use std::{
+    collections::{BTreeSet, HashMap},
     env, fs,
     path::{Component, Path, PathBuf},
     process::Command,
@@ -718,9 +719,19 @@ struct Module {
     label: String,
     desc: String,
     input: String,
+    locked: bool,
 }
 
-fn load_modules(repo: &Path) -> Vec<Module> {
+const LOCKED_GROUPS: &[&str] = &["core"];
+const LOCKED_PATHS: &[&str] = &[
+    "modules/desktop/compositors/hyprland.nix",
+    "modules/desktop/fonts.nix",
+    "modules/desktop/shell/quickshell.nix",
+    "modules/ooze/oozelogin.nix",
+];
+const SKIPPED_DIRS: &[&str] = &["hardware/gpu"];
+
+fn parse_conf(repo: &Path) -> Vec<Module> {
     let text = fs::read_to_string(repo.join("scripts").join("modules.conf")).unwrap_or_default();
     text.lines()
         .filter(|l| !l.trim_start().starts_with('#'))
@@ -737,9 +748,108 @@ fn load_modules(repo: &Path) -> Vec<Module> {
                 label: f[4].into(),
                 desc: f[5].into(),
                 input: f.get(6).map(|x| x.trim().to_string()).unwrap_or_default(),
+                locked: false,
             })
         })
         .collect()
+}
+
+fn parse_meta(repo: &Path) -> HashMap<String, (String, String)> {
+    let text = fs::read_to_string(repo.join("installer").join("catalog").join("modules.meta")).unwrap_or_default();
+    text.lines()
+        .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
+        .filter_map(|l| {
+            let f: Vec<&str> = l.split('|').collect();
+            if f.len() < 2 {
+                return None;
+            }
+            Some((f[0].trim().to_string(), (f[1].trim().to_string(), f.get(2).map(|x| x.trim().to_string()).unwrap_or_default())))
+        })
+        .collect()
+}
+
+fn walk_modules(dir: &Path, rel: &str, out: &mut Vec<String>) {
+    let Ok(read) = fs::read_dir(dir) else { return };
+    for entry in read.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        let child = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
+        let Ok(kind) = entry.file_type() else { continue };
+        if kind.is_dir() {
+            if !name.starts_with('_') && !name.starts_with('.') {
+                walk_modules(&entry.path(), &child, out);
+            }
+        } else if name.ends_with(".nix") {
+            out.push(child);
+        }
+    }
+}
+
+fn discover_paths(repo: &Path) -> Vec<String> {
+    let mut files = Vec::new();
+    walk_modules(&repo.join("modules"), "", &mut files);
+    let mut found = BTreeSet::new();
+    for f in files {
+        let (dir, name) = match f.rsplit_once('/') {
+            Some((d, n)) => (d.to_string(), n.to_string()),
+            None => (String::new(), f.clone()),
+        };
+        let name = name.trim_start_matches('_').to_string();
+        let rel = if dir.is_empty() { name } else { format!("{dir}/{name}") };
+        let skipped = SKIPPED_DIRS.iter().any(|d| rel.starts_with(&format!("{d}/")));
+        if rel == "default.nix" || rel == ".nix" || skipped {
+            continue;
+        }
+        found.insert(format!("modules/{rel}"));
+    }
+    found.into_iter().collect()
+}
+
+fn group_of(path: &str) -> String {
+    let rel = path.strip_prefix("modules/").unwrap_or(path);
+    match rel.split_once('/') {
+        Some((g, _)) => g.to_string(),
+        None => "otros".to_string(),
+    }
+}
+
+fn pretty_label(stem: &str) -> String {
+    let t = stem.replace('-', " ").replace('_', " ");
+    let mut chars = t.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
+fn load_modules(repo: &Path) -> Vec<Module> {
+    let conf = parse_conf(repo);
+    let meta = parse_meta(repo);
+    let mut out: Vec<Module> = discover_paths(repo)
+        .into_iter()
+        .map(|path| {
+            let group = group_of(&path);
+            let locked = LOCKED_GROUPS.contains(&group.as_str()) || LOCKED_PATHS.contains(&path.as_str());
+            if let Some(c) = conf.iter().find(|c| c.path == path) {
+                return Module { group, locked, ..c.clone() };
+            }
+            let stem = Path::new(&path).file_stem().and_then(|n| n.to_str()).unwrap_or("").to_string();
+            let (label, desc) = meta.get(&path).cloned().unwrap_or_default();
+            Module {
+                id: path.trim_start_matches("modules/").trim_end_matches(".nix").to_string(),
+                default_on: true,
+                label: if label.is_empty() { pretty_label(&stem) } else { label },
+                desc,
+                input: String::new(),
+                group,
+                path,
+                locked,
+            }
+        })
+        .collect();
+    out.sort_by(|a, b| {
+        (a.group.as_str(), a.label.to_lowercase()).cmp(&(b.group.as_str(), b.label.to_lowercase()))
+    });
+    out
 }
 
 fn off_path(path: &str) -> String {
@@ -845,6 +955,9 @@ fn move_module(repo: &Path, from: &str, to: &str) -> Result<(), String> {
 }
 
 fn module_set(repo: &Path, m: &Module, on: bool) -> Result<(), String> {
+    if m.locked && !on {
+        return Err(format!("«{}» forma parte de la base y no se puede apagar.", m.label));
+    }
     let on_rel = m.path.clone();
     let off_rel = off_path(&m.path);
     let on_exists = repo.join(&on_rel).is_file();
@@ -928,6 +1041,7 @@ fn cmd_modules(repo: &Path) {
             ("default", J::Bool(m.default_on)),
             ("input", s(m.input.clone())),
             ("available", J::Bool(input_ok)),
+            ("locked", J::Bool(m.locked)),
             ("changed", J::Bool(changed.contains(&m.id))),
         ]));
     }
@@ -954,6 +1068,50 @@ fn cmd_module_set(repo: &Path, id: &str, want: &str) {
         Ok(()) => emit(true, J::Obj(vec![("id", s(id)), ("on", J::Bool(on))]), None),
         Err(e) => fail(e),
     }
+}
+
+fn modules_apply(repo: &Path, mods: &[Module], ids: &[String], on: bool) -> (usize, Vec<String>, Vec<String>) {
+    let mut changed = 0;
+    let mut skipped = Vec::new();
+    let mut errors = Vec::new();
+    for id in ids {
+        let Some(m) = mods.iter().find(|m| &m.id == id) else {
+            errors.push(format!("Módulo desconocido: {id}"));
+            continue;
+        };
+        match module_state(repo, m) {
+            None => errors.push(format!("No existe {} ni {}.", m.path, off_path(&m.path))),
+            Some(cur) if cur == on => {}
+            Some(_) if m.locked && !on => skipped.push(m.label.clone()),
+            Some(_) => match module_set(repo, m, on) {
+                Ok(()) => changed += 1,
+                Err(e) => errors.push(e),
+            },
+        }
+    }
+    (changed, skipped, errors)
+}
+
+fn cmd_modules_set(repo: &Path, want: &str, ids: &[String]) {
+    let on = match want {
+        "on" => true,
+        "off" => false,
+        _ => return fail("Uso: modules-set <repo> on|off <id>..."),
+    };
+    let mods = load_modules(repo);
+    if let Err(e) = modules_snapshot(repo, &mods) {
+        return fail(e);
+    }
+    let (changed, skipped, errors) = modules_apply(repo, &mods, ids, on);
+    if changed == 0 && skipped.is_empty() && !errors.is_empty() {
+        return fail(errors.join(" "));
+    }
+    let list = |v: Vec<String>| J::Arr(v.into_iter().map(J::Str).collect());
+    emit(
+        true,
+        J::Obj(vec![("changed", J::Num(changed)), ("skipped", list(skipped)), ("errors", list(errors))]),
+        None,
+    );
 }
 
 // ───────────────────────── GPU ─────────────────────────
@@ -1167,7 +1325,7 @@ fn cmd_release_set(repo: &Path, want: &str) {
 fn print_help() {
     eprintln!(
         "nix-home-installer — backend del instalador\n\n\
-Uso:\n  nix-home-installer status [repo]\n  nix-home-installer targets [repo]\n  nix-home-installer files [repo]\n  nix-home-installer add <repo> <archivo.nix> <attr>\n  nix-home-installer remove <repo> <archivo.nix> <attr>\n  nix-home-installer snapshot <repo> <archivo.nix>\n  nix-home-installer modules [repo]\n  nix-home-installer module-set <repo> <id> on|off\n  nix-home-installer gpu [repo]\n  nix-home-installer gpu-set <repo> nvidia|amd|none\n  nix-home-installer release [repo]\n  nix-home-installer release-set <repo> AA.05|AA.11\n  nix-home-installer diff [repo]\n  nix-home-installer revert [repo]\n  nix-home-installer accept [repo]\n\nTodas las respuestas son JSON en una línea: {{ok, data, error}}."
+Uso:\n  nix-home-installer status [repo]\n  nix-home-installer targets [repo]\n  nix-home-installer files [repo]\n  nix-home-installer add <repo> <archivo.nix> <attr>\n  nix-home-installer remove <repo> <archivo.nix> <attr>\n  nix-home-installer snapshot <repo> <archivo.nix>\n  nix-home-installer modules [repo]\n  nix-home-installer module-set <repo> <id> on|off\n  nix-home-installer modules-set <repo> on|off <id>...\n  nix-home-installer gpu [repo]\n  nix-home-installer gpu-set <repo> nvidia|amd|none\n  nix-home-installer release [repo]\n  nix-home-installer release-set <repo> AA.05|AA.11\n  nix-home-installer diff [repo]\n  nix-home-installer revert [repo]\n  nix-home-installer accept [repo]\n\nTodas las respuestas son JSON en una línea: {{ok, data, error}}."
     );
 }
 
@@ -1190,6 +1348,10 @@ fn main() {
         "module-set" => match (args.get(2), args.get(3)) {
             (Some(id), Some(v)) => cmd_module_set(&repo, id, v),
             _ => fail("Uso: module-set <repo> <id> on|off"),
+        },
+        "modules-set" => match args.get(2) {
+            Some(v) if args.len() > 3 => cmd_modules_set(&repo, v, &args[3..]),
+            _ => fail("Uso: modules-set <repo> on|off <id>..."),
         },
         "gpu" => cmd_gpu(&repo),
         "gpu-set" => match args.get(2) {
@@ -1352,6 +1514,55 @@ mod tests {
         assert!(repo.join("modules/_mango.nix").is_file() && repo.join("modules/svc.nix").is_file());
         assert_eq!(flake_input_state(&fs::read_to_string(repo.join("flake.nix")).unwrap(), "mangowm"), Some(false));
         assert!(pending_changes(&repo).is_empty());
+        let _ = fs::remove_dir_all(&repo);
+    }
+
+    #[test]
+    fn discovers_unlisted_modules() {
+        let repo = temp_repo("discover");
+        for (dir, files) in [
+            ("modules", vec!["default.nix"]),
+            ("modules/core", vec!["boot.nix"]),
+            ("modules/apps", vec!["audio.nix", "_files.nix"]),
+            ("modules/hardware/gpu", vec!["nvidia.nix"]),
+            ("modules/desktop/compositors", vec!["hyprland.nix"]),
+        ] {
+            fs::create_dir_all(repo.join(dir)).unwrap();
+            for f in files {
+                fs::write(repo.join(dir).join(f), "{}").unwrap();
+            }
+        }
+        let mods = load_modules(&repo);
+        let ids: Vec<&str> = mods.iter().map(|m| m.id.as_str()).collect();
+        assert_eq!(ids, vec!["apps/audio", "apps/files", "core/boot", "desktop/compositors/hyprland"]);
+        let files = mods.iter().find(|m| m.id == "apps/files").unwrap();
+        assert_eq!(module_state(&repo, files), Some(false));
+        assert_eq!(files.group, "apps");
+        assert!(mods.iter().find(|m| m.id == "core/boot").unwrap().locked);
+        assert!(mods.iter().find(|m| m.id == "desktop/compositors/hyprland").unwrap().locked);
+        assert!(!files.locked);
+        let _ = fs::remove_dir_all(&repo);
+    }
+
+    #[test]
+    fn group_switch_skips_locked_modules() {
+        let repo = temp_repo("groupset");
+        fs::create_dir_all(repo.join("modules/core")).unwrap();
+        fs::create_dir_all(repo.join("modules/apps")).unwrap();
+        fs::write(repo.join("modules/core/boot.nix"), "{}").unwrap();
+        fs::write(repo.join("modules/apps/audio.nix"), "{}").unwrap();
+        fs::write(repo.join("modules/apps/office.nix"), "{}").unwrap();
+        let mods = load_modules(&repo);
+        let ids: Vec<String> = mods.iter().map(|m| m.id.clone()).collect();
+        let (changed, skipped, errors) = modules_apply(&repo, &mods, &ids, false);
+        assert_eq!(changed, 2);
+        assert_eq!(skipped, vec!["Boot".to_string()]);
+        assert!(errors.is_empty());
+        assert!(repo.join("modules/core/boot.nix").is_file());
+        assert!(repo.join("modules/apps/_audio.nix").is_file() && repo.join("modules/apps/_office.nix").is_file());
+        let (back, _, _) = modules_apply(&repo, &mods, &ids, true);
+        assert_eq!(back, 2);
+        assert!(repo.join("modules/apps/audio.nix").is_file());
         let _ = fs::remove_dir_all(&repo);
     }
 

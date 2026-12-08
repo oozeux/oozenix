@@ -13,7 +13,7 @@
     # TwintailLauncher
     # ==========================================================================
     twintaillauncher = {
-      url = "github:axioncs/twintaillauncher-flake";
+       url = "github:Yuna404/TwintailFlake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -34,7 +34,10 @@
     # HYPRLAND
     # ==========================================================================
     # hyprnix.url = "github:hyprwm/hyprnix";
-    hyprland.url = "github:hyprwm/Hyprland";
+    hyprland = {
+      url = "github:hyprwm/Hyprland";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
 
     # ==========================================================================
     # QUICKSHELL
@@ -45,7 +48,7 @@
     };
     
     # ==========================================================================
-    # OozeLogin
+    # OozeShell Etc...
     # ==========================================================================
     oozelogin = {
       url = "github:oozeux/oozelogin";
@@ -55,20 +58,29 @@
       url = "github:oozeux/ooze-files";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    oozewalls = {
+      url = "github:oozeux/oozewalls";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    oozeshell = {
+      url = "github:oozeux/oozedots";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    
     # ==========================================================================
     # MANGOWM
     # ==========================================================================
-    #  mangowm = {
-    #    url = "github:mangowm/mango";
-    #    inputs.nixpkgs.follows = "nixpkgs-unstable";
+     # mangowm = {
+       # url = "github:mangowm/mango";
+       # inputs.nixpkgs.follows = "nixpkgs-unstable";
     # };
 
     # ==========================================================================
     # UMBRIEL
     # ==========================================================================
     # umbriel = {
-    #   url = "github:noctalia-dev/umbriel";
-    #   inputs.nixpkgs.follows = "nixpkgs";
+      # url = "github:noctalia-dev/umbriel";
+      # inputs.nixpkgs.follows = "nixpkgs";
     # };
 
   };
@@ -84,11 +96,6 @@
       };
 
       modules = [
-        # ({ pkgs, ... }: {
-        #   environment.systemPackages = [
-        #     inputs.ooze-files.packages.${pkgs.stdenv.hostPlatform.system}.default
-        #   ];
-        # })
         ./configuration.nix
       ];
     };

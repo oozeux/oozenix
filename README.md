@@ -165,17 +165,28 @@ Un módulo inactivo lleva `_` al inicio del nombre (`_suwayomi.nix`) y la carga
 automática lo ignora. Activarlo es quitar el `_`. Los módulos que necesitan un
 input extra (MangoWM, Umbriel) también descomentan su bloque en `flake.nix`.
 
-- Catálogo: `scripts/modules.conf`, una línea por módulo:
-  `grupo|id|ruta (activo)|default|etiqueta|descripción|input`.
-- Instalador de terminal: pregunta por compositores y módulos opcionales;
-  `./install-nix-home.sh --modules` solo repasa esta parte.
-- Instalador gráfico: pestaña **Módulos** (Ctrl+2), con selector de GPU.
-  CLI equivalente: `modules`, `module-set <repo> <id> on|off`, `gpu`, `gpu-set`.
-- El actualizador reaplica tu selección guardada (`mod_<id>` en el archivo de
-  estado) y avisa de módulos nuevos del catálogo.
-- Hyprland y OozeLogin forman la base y no se desactivan.
+- Detección: el instalador gráfico lista todo `.nix` bajo `modules/`, agrupado
+  por carpeta. `hardware/gpu/` se gestiona con el selector de GPU.
+- Metadatos opcionales:
+  - `scripts/modules.conf`, una línea por módulo (lo usa también el instalador
+    de terminal): `grupo|id|ruta (activo)|default|etiqueta|descripción|input`.
+    Aporta el input de flake de MangoWM y Umbriel.
+  - `installer/catalog/modules.meta`, una línea por módulo:
+    `ruta (activo)|etiqueta|descripción`. Sin entrada, el nombre sale del archivo.
+- Protegidos (no se pueden apagar): `modules/core/`, Hyprland, fuentes,
+  Quickshell y OozeLogin.
+- Instalador de terminal: pregunta por compositores y módulos del catálogo
+  `modules.conf`; `./install-nix-home.sh --modules` solo repasa esta parte.
+- Instalador gráfico: pestaña **Módulos** (Ctrl+2), con secciones plegables,
+  interruptor por sección y búsqueda. CLI equivalente: `modules`,
+  `module-set <repo> <id> on|off`, `modules-set <repo> on|off <id>...`, `gpu`,
+  `gpu-set`.
+- El actualizador reaplica la selección guardada de los módulos de
+  `modules.conf` (`mod_<id>` en el archivo de estado) y avisa de módulos nuevos.
+  El resto viaja con tus cambios locales (stash).
 
-Para añadir uno: crea el archivo en `modules/` y una línea en `modules.conf`.
+Para añadir uno: crea el archivo en `modules/`. Aparece solo en la pestaña
+Módulos; añade una línea a `modules.meta` si quieres nombre y descripción propios.
 
 ## Comandos habituales
 

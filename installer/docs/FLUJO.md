@@ -27,9 +27,9 @@ Antes, la insignia «✔ en tu config» aparecía en cuanto el paquete se escrib
 ## Recorrido en la interfaz
 
 1. **Paquetes**: buscar, elegir destino y pulsar *Probar sin instalar* o *Añadir a mi selección*.
-2. **Tu selección** (barra inferior): muestra los cambios pendientes y permite quitarlos uno a uno.
-3. **Módulos**: interruptores para compositores y módulos opcionales, y selector de GPU. Cada cambio aparece en *Tu selección* y en *Cambios* como pendiente, y *Deshacer* lo revierte (`undoPending` en `Installer.qml`).
-4. **Cambios** (*Revisar y aplicar*): única pantalla para instalar. Estado paso a paso, elección del modo, resumen, diff y pestaña *Terminal* con la salida en vivo y una línea para comandos manuales.
+2. **Barra flotante**: el botón Aplicar indica los cambios pendientes; en esa pestaña se quitan uno a uno.
+3. **Módulos**: secciones plegables con todos los módulos detectados, interruptor por sección y por módulo, y búsqueda. La GPU y la versión de NixOS están en *Avanzado*. Cada cambio aparece en *Tu selección* y en *Aplicar* como pendiente, y *Deshacer* lo revierte (`undoPending` en `Installer.qml`).
+4. **Aplicar** (*Revisar y aplicar*): única pantalla para instalar. Estado paso a paso, elección del modo, resumen, diff y pestaña *Terminal* con la salida en vivo y una línea para comandos manuales.
 5. Si se eligió *al próximo arranque*, aparece un aviso con el botón *Reiniciar ahora*.
 
 ## Versión de NixOS
@@ -71,4 +71,4 @@ En **Ajustes → Carpeta de configuración** puedes escribir una ruta (acepta `~
 ## Limitaciones
 
 - El estado «validado» y «probado» vive en memoria: si cierras el instalador se pierde. No es un riesgo, porque antes de aplicar siempre se valida de nuevo.
-- Solo hay un lugar para aplicar cambios (pestaña Cambios); siempre valida primero con `dry-build`.
+- Solo hay un lugar para aplicar cambios (pestaña Aplicar); siempre valida primero con `dry-build`.

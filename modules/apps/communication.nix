@@ -6,7 +6,7 @@
     #discord-ptb
     #discord-canary
     telegram-desktop
-    thunderbird
+    #thunderbird
     #vesktop
   ];
 }

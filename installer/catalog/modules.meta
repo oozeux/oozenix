@@ -1,0 +1,41 @@
+modules/core/boot.nix|Arranque|Cargador de arranque y kernel
+modules/core/compat.nix|Compatibilidad|AppImage y programas no empaquetados
+modules/core/locale.nix|Idioma y zona horaria|Idioma, hora y teclado
+modules/core/maintenance.nix|Mantenimiento|Limpieza automática de generaciones
+modules/core/networking.nix|Red|NetworkManager y nombre del equipo
+modules/core/nix.nix|Nix|Flakes y ajustes del gestor de paquetes
+modules/core/polkit.nix|Permisos|Ventana de contraseña para administrar
+modules/core/users.nix|Usuarios|Cuenta principal
+modules/ooze/oozefiles.nix|OozeFiles|Gestor de archivos y compresión
+modules/ooze/oozelogin.nix|OozeLogin|Pantalla de inicio de sesión
+modules/ooze/oozeshell.nix|OozeShell|Panel y widgets del escritorio
+modules/ooze/oozewalls.nix|OozeWalls|Gestor de fondos de pantalla
+modules/desktop/compositors/hyprland.nix|Hyprland|Compositor principal
+modules/desktop/fonts.nix|Fuentes|Tipografías e iconos del sistema
+modules/desktop/shell/quickshell.nix|Quickshell|Base de paneles y de este instalador
+modules/desktop/theming.nix|Temas|Iconos, cursores y estilo GTK y Qt
+modules/desktop/utilities.nix|Utilidades|Notificaciones, luz nocturna y applets
+modules/desktop/wallpaper.nix|Fondos animados|Soporte de fondos de video
+modules/desktop/wayland-tools.nix|Herramientas Wayland|Capturas, portapapeles y entrada
+modules/apps/audio.nix|Audio|Reproductores y mezclador
+modules/apps/browsers.nix|Navegadores|Navegadores web
+modules/apps/communication.nix|Comunicación|Mensajería y chat
+modules/apps/files.nix|Archivos|Dolphin y gestión de archivos
+modules/apps/media/images.nix|Imágenes|Edición y visor de imágenes
+modules/apps/media/obs.nix|OBS Studio|Grabación y streaming
+modules/apps/media/video.nix|Video|Reproductores y herramientas de video
+modules/apps/office.nix|Oficina|Documentos y hojas de cálculo
+modules/apps/system-tools.nix|Utilidades del sistema|Discos, brillo y tabletas gráficas
+modules/apps/terminal.nix|Terminal|Emuladores y herramientas de consola
+modules/development/ai.nix|Asistentes de IA|Ollama y modelos locales
+modules/development/languages.nix|Lenguajes|Compiladores y entornos de ejecución
+modules/development/tools.nix|Herramientas|Git, editores y depuradores
+modules/gaming/compatibility.nix|Compatibilidad|Wine, Proton y utilidades
+modules/gaming/gamemode.nix|GameMode|Optimización mientras juegas
+modules/gaming/launchers.nix|Launchers|Heroic, Lutris y Prism Launcher
+modules/gaming/performance.nix|Rendimiento|MangoHud y overlays
+modules/services/power.nix|Energía|Perfiles de energía y batería
+modules/services/printing.nix|Impresión|Soporte de impresoras (CUPS)
+modules/services/storage.nix|Almacenamiento|Montaje de discos y unidades
+modules/hardware/audio.nix|Sonido del sistema|PipeWire y ALSA
+modules/hardware/bluetooth.nix|Bluetooth|Dispositivos inalámbricos

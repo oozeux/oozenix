@@ -17,6 +17,7 @@
     wget
     #tree
     zenity
+    
 
     # Libraries
     openssl
