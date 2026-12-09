@@ -63,7 +63,7 @@ Item {
         if (root.file === "") return
         syntax.command = ["sh", "-c",
             'nix-instantiate --parse "$1" >/dev/null 2>"$2" && echo __OK__ || cat "$2"; rm -f "$2"',
-            "sh", root.fullPath, "/tmp/nixhome-syntax-" + Date.now()]
+            "sh", root.fullPath, "/tmp/oozenix-syntax-" + Date.now()]
         syntax.running = true
     }
 

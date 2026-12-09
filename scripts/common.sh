@@ -1,5 +1,9 @@
 # ── Rutas y estado ──
-DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nix-home"
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/oozenix"
+LEGACY_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nix-home"
+if [ ! -e "$DATA_DIR" ] && [ -d "$LEGACY_DATA_DIR" ]; then
+  mv "$LEGACY_DATA_DIR" "$DATA_DIR"
+fi
 BACKUP_DIR="$DATA_DIR/backups"
 STATE_FILE="$DATA_DIR/state"
 HW_COPY="$DATA_DIR/hardware-configuration.nix"

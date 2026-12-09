@@ -5,7 +5,7 @@ con Hyprland, niri, MangoWM, QuickShell, compatibilidad con NVIDIA,
 herramientas para videojuegos y paquetes de desarrollo.
 
 Este repositorio está adaptado a mi propio PC. **Adáptalo a tu máquina con
-`./install-nix-home.sh` antes de aplicarlo.** Mis dotfiles de escritorio
+`./install-oozenix.sh` antes de aplicarlo.** Mis dotfiles de escritorio
 se mantienen por separado en
 [oozedots](https://github.com/oozeux/oozedots).
 
@@ -27,7 +27,7 @@ se mantienen por separado en
 
 ## Antes de instalar
 
-Esta es una nueva version de mi configuración recomiendo renombrar la configuracion anterior y comenzar con esta desde el script de instalacion con el mismo nombre de carpeta nix-home.
+Esta es una nueva version de mi configuración recomiendo renombrar la configuracion anterior y comenzar con esta desde el script de instalacion con el mismo nombre de carpeta oozenix.
 
 Requisitos:
 
@@ -38,16 +38,16 @@ Requisitos:
 ## Instalación
 
 ```bash
-git clone https://github.com/oozeux/nix-home.git ~/nix-home
-cd ~/nix-home
-chmod +x install-nix-home.sh
-./install-nix-home.sh
+git clone https://github.com/oozeux/oozenix.git ~/oozenix
+cd ~/oozenix
+chmod +x install-oozenix.sh
+./install-oozenix.sh
 ```
 
 El instalador es interactivo: detecta los datos de tu equipo, te los
 muestra junto con el cambio exacto que haría (diff) y pregunta antes de
 aplicarlo. Cada archivo editado se respalda en
-`~/.local/share/nix-home/backups`.
+`~/.local/share/oozenix/backups`.
 
 | Fase | Qué hace |
 |---|---|
@@ -67,7 +67,7 @@ respuestas sugeridas y nunca aplica el sistema.
 ### Instalación manual
 
 1. `sudo nixos-generate-config --show-hardware-config > hardware-configuration.nix`
-2. Sustituye `oozenix` por tu usuario (`grep -RIn --exclude-dir=.git 'oozenix' .`)
+2. Sustituye `oozenix` por tu usuario (`grep -RIn --include='*.nix' 'oozenix' .`)
    y revisa `modules/core/networking.nix`, `flake.nix` y los módulos de GPU.
 3. `git add` de los archivos nuevos (los flakes solo ven lo registrado en git).
 4. `sudo nixos-rebuild dry-build --flake .#nixos` y después `switch`.
@@ -75,9 +75,9 @@ respuestas sugeridas y nunca aplica el sistema.
 ## Actualización
 
 ```bash
-cd ~/nix-home
-chmod +x update-nix-home.sh
-./update-nix-home.sh
+cd ~/oozenix
+chmod +x update-oozenix.sh
+./update-oozenix.sh
 ```
 
 | Paso | Qué hace |
@@ -98,7 +98,7 @@ Opciones: `--check` solo informa; `--deps` actualiza también `flake.lock`;
 `--no-apply` omite la compilación; `--force` continúa sin commits nuevos;
 `--yes` usa las respuestas sugeridas.
 
-Los valores guardados están en `~/.local/share/nix-home/state`. Si algo
+Los valores guardados están en `~/.local/share/oozenix/state`. Si algo
 deja de funcionar: `sudo nixos-rebuild switch --rollback`.
 
 Si descargaste el repositorio como ZIP, el actualizador no funciona
@@ -111,7 +111,7 @@ Para obtener los últimos cambios de este repositorio sin perder tus propias
 modificaciones de forma manual (nombre de usuario, configuración de hardware, etc.):
 
 ```bash
-cd ~/nix-home
+cd ~/oozenix
 git stash            # guarda tus cambios locales
 git pull             # descarga la versión más reciente
 git stash pop        # vuelve a aplicar tus cambios
@@ -145,7 +145,7 @@ y `modules/virtualization/qemu.nix`). Para encontrar todas las apariciones desde
 repositorio, ejecuta:
 
 ```bash
-grep -RIn --exclude-dir=.git 'oozenix' .
+grep -RIn --include='*.nix' 'oozenix' .
 ```
 
 No reemplaces todas las coincidencias a ciegas: comprueba si cada aparición
@@ -176,7 +176,7 @@ input extra (MangoWM, Umbriel) también descomentan su bloque en `flake.nix`.
 - Protegidos (no se pueden apagar): `modules/core/`, Hyprland, fuentes,
   Quickshell y OozeLogin.
 - Instalador de terminal: pregunta por compositores y módulos del catálogo
-  `modules.conf`; `./install-nix-home.sh --modules` solo repasa esta parte.
+  `modules.conf`; `./install-oozenix.sh --modules` solo repasa esta parte.
 - Instalador gráfico: pestaña **Módulos** (Ctrl+2), con secciones plegables,
   interruptor por sección y búsqueda. CLI equivalente: `modules`,
   `module-set <repo> <id> on|off`, `modules-set <repo> on|off <id>...`, `gpu`,
@@ -244,7 +244,7 @@ Para forzar su cierre incluso si hay un comando en ejecución:
 ```
 
 Por defecto, el backend de Rust se compila fuera del repositorio, en
-`~/.cache/nix-home-installer/target`. Puedes cambiar la ubicación de
+`~/.cache/oozenix-installer/target`. Puedes cambiar la ubicación de
 compilación mediante `CARGO_TARGET_DIR`.
 
 ## OozeLogin (pantalla de inicio de sesión)
@@ -274,8 +274,8 @@ con `oozelogin-preview` antes de aplicarlos.
 ├── flake.lock
 ├── configuration.nix            # hardware, modules/ y el módulo de GPU
 ├── hardware-configuration.nix
-├── install-nix-home.sh          # Instalador interactivo
-├── update-nix-home.sh           # Actualizador
+├── install-oozenix.sh           # Instalador interactivo
+├── update-oozenix.sh            # Actualizador
 ├── scripts/                     # Interfaz de terminal y funciones compartidas
 ├── installer/                   # Interfaz de QuickShell y backend de Rust
 └── modules/

@@ -6,7 +6,7 @@ import QtQuick
 Singleton {
     id: root
 
-    // ───────── Ajustes (se guardan en ~/.config/nix-home-installer/settings.json) ─────────
+    // ───────── Ajustes (se guardan en ~/.config/oozenix-installer/settings.json) ─────────
     property string themeId: "kanagawa"
     property string accentCustom: ""        // "" = el acento de la paleta
     property int radiusStyle: 1             // 0 rectas · 1 suaves · 2 redondas
@@ -134,7 +134,7 @@ Singleton {
     readonly property string mono: monoFont !== "" ? monoFont : "monospace"
 
     // ───────── Persistencia ─────────
-    readonly property string settingsDir: (Quickshell.env("XDG_CONFIG_HOME") || ((Quickshell.env("HOME") ?? "") + "/.config")) + "/nix-home-installer"
+    readonly property string settingsDir: (Quickshell.env("XDG_CONFIG_HOME") || ((Quickshell.env("HOME") ?? "") + "/.config")) + "/oozenix-installer"
     readonly property string settingsPath: settingsDir + "/settings.json"
 
     function snapshot() {

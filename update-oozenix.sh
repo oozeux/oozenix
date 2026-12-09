@@ -26,7 +26,7 @@ source "$REPO/scripts/common.sh"
 # ── Argumentos ──
 usage() {
   cat << 'EOF'
-Uso: update-nix-home.sh [opciones]
+Uso: update-oozenix.sh [opciones]
 
   Sin opciones, en una terminal, se abre un menú para elegir qué hacer.
 
@@ -128,7 +128,7 @@ pre_checks() {
   fi
   if [ ! -f "$STATE_FILE" ]; then
     ui_info "No hay datos del instalador: se omite la reaplicación de tu usuario y equipo."
-    ui_more "Ejecuta ./install-nix-home.sh para guardarlos."
+    ui_more "Ejecuta ./install-oozenix.sh para guardarlos."
   fi
   ui_ok "Repositorio: $REPO (sigue a $UPSTREAM)"
 }
@@ -155,7 +155,7 @@ fetch_remote() {
 # ── Repositorio ──
 stash_local() {
   if [ -n "$(git -C "$REPO" status --porcelain --untracked-files=no)" ]; then
-    git -C "$REPO" stash push --quiet -m "nix-home-update-${STAMP}"
+    git -C "$REPO" stash push --quiet -m "oozenix-update-${STAMP}"
     STASHED=true
     ui_ok "Tus cambios locales se apartaron (stash)"
   fi
@@ -177,7 +177,7 @@ append_local_note() {
     | sed -e '/^diff --git/d;/^index /d;/^--- /d;/^+++ /d' || true)"
   if [ -z "$hunk" ]; then return 1; fi
   {
-    printf '\n%s── Cambios locales (nix-home-update %s) ──\n' "$prefix" "$STAMP"
+    printf '\n%s── Cambios locales (oozenix-update %s) ──\n' "$prefix" "$STAMP"
     printf '%sNo se pudieron mezclar con la versión nueva. Siguen en el stash y en:\n' "$prefix"
     printf '%s%s\n' "$prefix" "$BACKUP_DIR/$f.local-$STAMP"
     printf '%s\n' "$hunk" | sed "s|^|$prefix|"
@@ -313,7 +313,7 @@ notify_new_modules() {
   done
   if [ "${#news[@]}" -gt 0 ] && grep -q '^mod_' "$STATE_FILE"; then
     ui_info "Módulos opcionales nuevos: $(IFS=,; echo "${news[*]}" | sed 's/,/, /g')"
-    ui_more "Actívalos con: ./install-nix-home.sh --modules"
+    ui_more "Actívalos con: ./install-oozenix.sh --modules"
   fi
 }
 
@@ -388,7 +388,7 @@ summary() {
     for f in "${FAILED[@]}"; do ui_more "- $f"; done
   else
     ui_big "LISTO" 2 green
-    ui_center "Nix Home se actualizó correctamente" "$C_BOLD"
+    ui_center "OozeNix se actualizó correctamente" "$C_BOLD"
   fi
   echo
   if [ "$OLD_HEAD" != "$NEW_HEAD" ]; then
@@ -401,10 +401,10 @@ summary() {
     ui_row "Generación" "$GEN_BEFORE -> $GEN_AFTER"
   fi
   if changed_in "flake.nix"; then ui_row "flake.nix" "cambió: revisa los diffs del repositorio"; fi
-  if changed_in "update-nix-home.sh" || changed_in "scripts/"; then
+  if changed_in "update-oozenix.sh" || changed_in "scripts/"; then
     ui_row "Actualizador" "cambió: ejecútalo otra vez para usar los pasos nuevos"
   fi
-  if changed_in "install-nix-home.sh"; then
+  if changed_in "install-oozenix.sh"; then
     ui_row "Instalador" "cambió: lee las diferencias si dependes de sus preguntas"
   fi
   echo
@@ -414,7 +414,7 @@ summary() {
 # ── Principal ──
 main() {
   parse_args "$@"
-  ui_hero "NIX HOME" "Actualizador · NixOS + Hyprland"
+  ui_hero "OOZENIX" "Actualizador · NixOS + Hyprland"
 
   if ! $ARGS_GIVEN && $UI_TTY; then
     show_menu
@@ -436,7 +436,7 @@ main() {
     ui_rule
     if [ "$BEHIND" -gt 0 ]; then
       ui_big "HAY NOVEDADES" 1 yellow
-      ui_center "Ejecuta update-nix-home.sh para aplicarlas" "$C_BOLD"
+      ui_center "Ejecuta update-oozenix.sh para aplicarlas" "$C_BOLD"
     else
       ui_big "AL DIA" 2 green
       ui_center "Ya está todo al día" "$C_BOLD"

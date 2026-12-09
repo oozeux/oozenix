@@ -4,8 +4,8 @@ import QtQuick
 
 Item {
     id: root
-    property string bin: Quickshell.env("NIXHOME_BACKEND") ?? "nix-home-installer"
-    property string repo: Quickshell.env("NIXHOME_REPO") ?? ""
+    property string bin: Quickshell.env("OOZENIX_BACKEND") ?? "oozenix-installer"
+    property string repo: Quickshell.env("OOZENIX_REPO") ?? ""
 
     function call(cmd, extra, cb) {
         const args = [cmd, root.repo].concat(extra ?? [])
@@ -45,7 +45,7 @@ Item {
             Timer {
                 id: grace
                 interval: 500
-                onTriggered: j.finish({ ok: false, data: null, error: "No pude ejecutar '" + root.bin + "' (código " + j.code + "). ¿Compilaste el backend? Revisa NIXHOME_BACKEND en run.sh." })
+                onTriggered: j.finish({ ok: false, data: null, error: "No pude ejecutar '" + root.bin + "' (código " + j.code + "). ¿Compilaste el backend? Revisa OOZENIX_BACKEND en run.sh." })
             }
         }
     }

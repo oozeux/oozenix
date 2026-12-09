@@ -5,7 +5,7 @@ import QtQuick.Layouts
 
 FloatingWindow {
     id: win
-    title: "Nix Home · Instalador"
+    title: "OozeNix · Instalador"
     implicitWidth: 960
     implicitHeight: 720
     color: "transparent"
@@ -13,7 +13,7 @@ FloatingWindow {
     property int tab: 0
     property string repo: ""
     property string host: "nixos"
-    property string channel: Quickshell.env("NIXHOME_CHANNEL") ?? ""
+    property string channel: Quickshell.env("OOZENIX_CHANNEL") ?? ""
     property bool repoReady: false
     property var changed: []
     property var pending: []
@@ -58,9 +58,9 @@ FloatingWindow {
         { title: "Editor", sub: "Edita cualquier archivo .nix del repositorio" },
         { title: "Ajustes", sub: "Paletas de colores, formas, texto y ventana" }
     ]
-    readonly property string toggleCmd: (win.repo !== "" ? shortPath(win.repo) + "/installer" : "~/nix-home/installer") + "/toggle.sh"
+    readonly property string toggleCmd: (win.repo !== "" ? shortPath(win.repo) + "/installer" : "~/oozenix/installer") + "/toggle.sh"
 
-    // /home/usuario/nix-home → ~/nix-home
+    // /home/usuario/oozenix → ~/oozenix
     function shortPath(p) {
         const h = Quickshell.env("HOME") ?? ""
         return (h !== "" && p.indexOf(h) === 0) ? "~" + p.slice(h.length) : p

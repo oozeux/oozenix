@@ -6,7 +6,7 @@
 
 - Si el directorio **no es un repositorio git**, se copia todo, incluida `installer/target/` (la salida de `cargo build`, cientos de MB y miles de archivos). Nix puede fallar o tardar muchísimo al copiarla.
 - Si es un repositorio git, solo se copian los archivos que git conoce. Los archivos nuevos sin `git add` no existen para el flake, y `target/` solo queda fuera si está ignorado.
-- La aplicación y la terminal pueden comportarse distinto si apuntan a rutas diferentes (`/etc/nixos`, `~/nix-home`, `.`) o si `sudo` corre como root sobre un repositorio de otro usuario.
+- La aplicación y la terminal pueden comportarse distinto si apuntan a rutas diferentes (`/etc/nixos`, `~/oozenix`, `.`) o si `sudo` corre como root sobre un repositorio de otro usuario.
 
 ## Qué cambió
 
@@ -14,15 +14,15 @@
 
 | Variable | Valor por defecto |
 |---|---|
-| `CARGO_TARGET_DIR` | `~/.cache/nix-home-installer/target` |
-| Binario | `$CARGO_TARGET_DIR/release/nix-home-installer` |
+| `CARGO_TARGET_DIR` | `~/.cache/oozenix-installer/target` |
+| Binario | `$CARGO_TARGET_DIR/release/oozenix-installer` |
 
 Así `installer/` solo contiene código fuente y el flake no ve ningún artefacto de compilación.
 
 ## Pasos para aplicar
 
 ```bash
-cd ~/nix-home
+cd ~/oozenix
 rm -rf installer/target
 git add -A
 sudo nixos-rebuild switch --flake .#nixos

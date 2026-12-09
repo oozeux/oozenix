@@ -42,7 +42,7 @@ Si el radio de la app es mayor que el del compositor, quedan huecos en las esqui
 | niri | `geometry-corner-radius` |
 | MangoWM | `border_radius` |
 
-Se guarda como `windowRadius` en `~/.config/nix-home-installer/settings.json`.
+Se guarda como `windowRadius` en `~/.config/oozenix-installer/settings.json`.
 
 ## Reglas para mantener las esquinas limpias
 

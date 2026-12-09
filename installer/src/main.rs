@@ -81,7 +81,7 @@ fn resolve_repo(arg: Option<&String>) -> Result<PathBuf, String> {
     let start = arg
         .filter(|a| !a.is_empty())
         .map(PathBuf::from)
-        .or_else(|| env::var("NIXHOME_REPO").ok().map(PathBuf::from))
+        .or_else(|| env::var("OOZENIX_REPO").ok().map(PathBuf::from))
         .unwrap_or_else(|| env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
     find_repo(&start).ok_or_else(|| {
         "No encontré flake.nix y configuration.nix en esa ruta ni en sus directorios superiores.".into()
@@ -1324,8 +1324,8 @@ fn cmd_release_set(repo: &Path, want: &str) {
 
 fn print_help() {
     eprintln!(
-        "nix-home-installer — backend del instalador\n\n\
-Uso:\n  nix-home-installer status [repo]\n  nix-home-installer targets [repo]\n  nix-home-installer files [repo]\n  nix-home-installer add <repo> <archivo.nix> <attr>\n  nix-home-installer remove <repo> <archivo.nix> <attr>\n  nix-home-installer snapshot <repo> <archivo.nix>\n  nix-home-installer modules [repo]\n  nix-home-installer module-set <repo> <id> on|off\n  nix-home-installer modules-set <repo> on|off <id>...\n  nix-home-installer gpu [repo]\n  nix-home-installer gpu-set <repo> nvidia|amd|none\n  nix-home-installer release [repo]\n  nix-home-installer release-set <repo> AA.05|AA.11\n  nix-home-installer diff [repo]\n  nix-home-installer revert [repo]\n  nix-home-installer accept [repo]\n\nTodas las respuestas son JSON en una línea: {{ok, data, error}}."
+        "oozenix-installer — backend del instalador\n\n\
+Uso:\n  oozenix-installer status [repo]\n  oozenix-installer targets [repo]\n  oozenix-installer files [repo]\n  oozenix-installer add <repo> <archivo.nix> <attr>\n  oozenix-installer remove <repo> <archivo.nix> <attr>\n  oozenix-installer snapshot <repo> <archivo.nix>\n  oozenix-installer modules [repo]\n  oozenix-installer module-set <repo> <id> on|off\n  oozenix-installer modules-set <repo> on|off <id>...\n  oozenix-installer gpu [repo]\n  oozenix-installer gpu-set <repo> nvidia|amd|none\n  oozenix-installer release [repo]\n  oozenix-installer release-set <repo> AA.05|AA.11\n  oozenix-installer diff [repo]\n  oozenix-installer revert [repo]\n  oozenix-installer accept [repo]\n\nTodas las respuestas son JSON en una línea: {{ok, data, error}}."
     );
 }
 

@@ -75,7 +75,7 @@ Item {
         const env = {
             "REPO": root.repo,
             "HOST": root.host,
-            "NIXHOME_PW": root.sudoPassword,
+            "OOZENIX_PW": root.sudoPassword,
             "SUDO_ASKPASS": Quickshell.shellPath("askpass.sh"),
             "NIX_CONFIG": "show-trace = true\nwarn-dirty = false"
         }

@@ -1,11 +1,11 @@
 [package]
-name = "nix-home-installer"
+name = "oozenix-installer"
 version = "0.1.0"
 edition = "2021"
 description = "A small visual manager for a modular NixOS configuration"
 license = "MIT"
 
 [[bin]]
-name = "nix-home-installer"
+name = "oozenix-installer"
 path = "src/main.rs"
 

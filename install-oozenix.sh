@@ -14,7 +14,7 @@ source "$REPO/scripts/common.sh"
 # ── Argumentos ──
 usage() {
   cat << 'EOF'
-Uso: install-nix-home.sh [opciones]
+Uso: install-oozenix.sh [opciones]
 
   Pregunta antes de cada cambio y respalda cada archivo que modifica.
 
@@ -85,7 +85,7 @@ pre_checks() {
   done
 
   if [ ! -f "$REPO/flake.nix" ] || [ ! -f "$REPO/configuration.nix" ]; then
-    ui_err "No parece el repositorio nix-home: faltan flake.nix o configuration.nix en $REPO"
+    ui_err "No parece el repositorio oozenix: faltan flake.nix o configuration.nix en $REPO"
     exit 1
   fi
   ui_ok "Repositorio: $REPO"
@@ -292,7 +292,7 @@ phase_modules() {
   if [ "${#MOD_IDS[@]}" -gt 0 ]; then
     ask_multi "¿Qué módulos opcionales quieres activar?" \
       "Lo marcado se instala; lo desmarcado queda desactivado (archivo con _)." \
-      "Puedes cambiarlos después con ./install-nix-home.sh --modules." --
+      "Puedes cambiarlos después con ./install-oozenix.sh --modules." --
     modules_diff
   fi
 
@@ -338,7 +338,7 @@ summary() {
     for f in "${FAILED[@]}"; do ui_more "- $f"; done
   else
     ui_big "LISTO" 2 green
-    ui_center "Nix Home quedó personalizado" "$C_BOLD"
+    ui_center "OozeNix quedó personalizado" "$C_BOLD"
   fi
   echo
   ui_row "Usuario" "$(cur_user)"
@@ -358,13 +358,13 @@ summary() {
   fi
   echo
   printf '  %sVolver atrás:%s  sudo nixos-rebuild switch --rollback\n' "$C_BOLD" "$C_RESET"
-  printf '  %sActualizar:%s    ./update-nix-home.sh\n' "$C_BOLD" "$C_RESET"
+  printf '  %sActualizar:%s    ./update-oozenix.sh\n' "$C_BOLD" "$C_RESET"
 }
 
 # ── Principal ──
 main() {
   parse_args "$@"
-  ui_hero "NIX HOME" "Instalador · NixOS + Hyprland"
+  ui_hero "OOZENIX" "Instalador · NixOS + Hyprland"
   ui_intro "Te pregunto antes de cada cambio: nada se modifica sin tu confirmación." \
     "Cada archivo que se edita se respalda en $BACKUP_DIR."
 

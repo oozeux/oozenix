@@ -1,2 +1,2 @@
 #!/bin/sh
-printf '%s\n' "$NIXHOME_PW"
+printf '%s\n' "$OOZENIX_PW"

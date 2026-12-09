@@ -177,7 +177,7 @@ Item {
                     Layout.fillWidth: true
                     icon: "📁"
                     mono: true
-                    placeholder: "~/nix-home"
+                    placeholder: "~/oozenix"
                     Component.onCompleted: text = root.app.repo !== "" ? root.app.shortPath(root.app.repo) : ""
                     onAccepted: root.app.setRepo(pathField.text)
                 }

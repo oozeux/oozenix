@@ -11,7 +11,7 @@ UI="$HERE/ui"
 QS="$(command -v quickshell || command -v qs || true)"
 [ -z "$QS" ] && { echo "toggle.sh: no encuentro quickshell en PATH" >&2; exit 1; }
 
-notify() { command -v notify-send >/dev/null 2>&1 && notify-send -a "Nix Home" "$@" || true; }
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send -a "OozeNix" "$@" || true; }
 
 # La sintaxis del selector de instancia ha cambiado entre versiones: probamos ambas.
 ipc() {
