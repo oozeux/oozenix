@@ -5,9 +5,9 @@
     # Images
     nomacs
     imagemagick
-    #inkscape-with-extensions
-    #gimp
-    #krita
+    # inkscape-with-extensions
+    # gimp
+    # krita
 
     # Metadata
     exiftool

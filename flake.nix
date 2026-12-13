@@ -33,7 +33,6 @@
     # ==========================================================================
     # HYPRLAND
     # ==========================================================================
-    # hyprnix.url = "github:hyprwm/hyprnix";
     hyprland = {
       url = "github:hyprwm/Hyprland";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -43,7 +42,7 @@
     # QUICKSHELL
     # ==========================================================================
     quickshell = {
-      url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
+      url = "github:quickshell-mirror/quickshell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     
@@ -70,18 +69,18 @@
     # ==========================================================================
     # MANGOWM
     # ==========================================================================
-     # mangowm = {
-       # url = "github:mangowm/mango";
-       # inputs.nixpkgs.follows = "nixpkgs-unstable";
-    # };
+     mangowm = {
+       url = "github:mangowm/mango";
+       inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
 
     # ==========================================================================
     # UMBRIEL
     # ==========================================================================
-    # umbriel = {
-      # url = "github:noctalia-dev/umbriel";
-      # inputs.nixpkgs.follows = "nixpkgs";
-    # };
+    umbriel = {
+      url = "github:noctalia-dev/umbriel";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
   };
 

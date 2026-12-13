@@ -7,7 +7,7 @@
     mpv-unwrapped
     vlc
     ffmpeg
-    parabolic
+    # parabolic
 
     # Downloads
     aria2
