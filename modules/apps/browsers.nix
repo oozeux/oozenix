@@ -11,6 +11,5 @@
     # Browsers Theming
     pywalfox-native
 
-    # brave-origin
   ];
 }
