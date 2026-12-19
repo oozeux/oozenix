@@ -52,6 +52,10 @@
     # ==========================================================================
     # OozeShell Etc...
     # ==========================================================================
+    oozeaudio = {
+      url = "github:oozeux/oozeaudio";
+      inputs.nixpkgs.follows = "nixpkgs";
+    }; 
     oozelogin = {
       url = "github:oozeux/oozelogin";
       inputs.nixpkgs.follows = "nixpkgs";
