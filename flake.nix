@@ -76,10 +76,10 @@
     # ==========================================================================
     # MANGOWM
     # ==========================================================================
-     mangowm = {
-       url = "github:mangowm/mango";
-       inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
+     # mangowm = {
+       # url = "github:mangowm/mango";
+       # inputs.nixpkgs.follows = "nixpkgs-unstable";
+    # };
 
     # ==========================================================================
     # UMBRIEL
