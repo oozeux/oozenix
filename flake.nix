@@ -97,12 +97,20 @@
 
     # ==========================================================================
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, ... }@inputs: {
+  outputs = { self, nixpkgs, nixpkgs-unstable, ... }@inputs:
+
+  let
+    system = "x86_64-linux";
+
+    pkgsUnstable = import nixpkgs-unstable {
+      inherit system;
+      config.allowUnfree = true;
+    };
+
+  in {
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
       specialArgs = {
-        inherit inputs;
-        
-        pkgsUnstable = nixpkgs-unstable.legacyPackages.x86_64-linux;
+        inherit inputs pkgsUnstable;
       };
 
       modules = [
