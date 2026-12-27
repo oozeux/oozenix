@@ -53,7 +53,7 @@
       # Nintendo 64
       mupen64plus
 
-      # Game Boy / Game Boy Color
+      # Game Boy / Game Boy Colors
       gambatte
       sameboy
 

@@ -28,10 +28,10 @@
     # ==========================================================================
     # Sonora
     # ==========================================================================
-    sonora = {
-      url = "github:sonorahq/sonora/stable";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # sonora = {
+    #   url = "github:sonorahq/sonora/stable";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
 
     # ==========================================================================
     # HYPRLAND
@@ -72,6 +72,10 @@
       url = "github:oozeux/oozedots";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    oozepm = {
+      url = "github:oozeux/oozepm";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     
     # ==========================================================================
     # MANGOWM
@@ -84,10 +88,10 @@
     # ==========================================================================
     # UMBRIEL
     # ==========================================================================
-    umbriel = {
-      url = "github:noctalia-dev/umbriel";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # umbriel = {
+    #   url = "github:noctalia-dev/umbriel";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
 
   };
 

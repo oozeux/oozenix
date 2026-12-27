@@ -12,7 +12,7 @@
     nunito-sans
     mplus-outline-fonts.osdnRelease
     mplus-outline-fonts.githubRelease
-    migu                           # opcional, japonés
+    #migu                           # opcional, japonés
     (google-fonts.override {
       fonts = [ "Silkscreen" "DotGothic16" "VT323" ];
     })

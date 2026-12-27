@@ -1,9 +1,16 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   # ─────────────────────────────────────────────
-  # Printing
+  # Printing HP Printer
   # ─────────────────────────────────────────────
+  services.printing = {
+    enable = true;
+    # drivers = [ pkgs.hplip ];
+  };
 
-  services.printing.enable = true;
+  # hardware.sane = {
+  #   enable = true;
+  #   extraBackends = [ pkgs.hplip ];
+  # };
 }

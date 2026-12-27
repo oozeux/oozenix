@@ -46,6 +46,6 @@
     kdePackages.qt6ct
     kdePackages.breeze
     adwaita-qt6
-    qt6Packages.qtstyleplugin-kvantum
+    #qt6Packages.qtstyleplugin-kvantum
   ];
 }
