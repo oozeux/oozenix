@@ -12,10 +12,10 @@
     # ==========================================================================
     # TwintailLauncher
     # ==========================================================================
-    twintaillauncher = {
-       url = "github:Yuna404/TwintailFlake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # twintaillauncher = {
+    #    url = "github:Yuna404/TwintailFlake";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
 
     # ==========================================================================
     # PRISM LAUNCHER

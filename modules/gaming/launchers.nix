@@ -9,7 +9,7 @@
     heroic
     lutris
 
-    inputs.twintaillauncher.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # inputs.twintaillauncher.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     # ─────────────────────────────────────────
     # PrismLauncher
@@ -24,7 +24,7 @@
     })
 
     # ─────────────────────────────────────────
-    # Nintendo Emulation
+    # Nintendo Emu
     # ─────────────────────────────────────────
 
     # Nintendo 3DS (Standalone)
