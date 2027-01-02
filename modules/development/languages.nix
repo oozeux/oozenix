@@ -1,16 +1,19 @@
 { pkgs, ... }:
 
 {
+
+  documentation.enable = false;
+
   environment.systemPackages = with pkgs; [
     # Python
     ruff
     uv
-    python3Packages.pip
-    #python314Packages.pandas
-    python314Packages.pip
-    python314Packages.pyside6
-    python3Packages.matplotlib
-    (pkgs.python3.withPackages (ps: [ ps.matplotlib ]))
+    #rembg
+    (python314.withPackages (ps: with ps; [
+      matplotlib
+      rembg
+      pyside6
+    ]))
 
     # PHP
     php
